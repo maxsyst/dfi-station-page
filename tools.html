@@ -113,6 +113,37 @@ textarea{resize:vertical;min-height:150px;font-family:ui-monospace,Menlo,Consola
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:12px;margin-top:20px}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
+
+/* secs-gem lookup */
+.sg-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.sg-filters label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.sg-filters input,.sg-filters select{min-width:150px}
+.sg-count{font-size:12px;color:var(--muted);margin-left:auto}
+.sg-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px;max-height:480px;overflow-y:auto}
+.sg-table{width:100%;min-width:1020px;border-collapse:collapse;font-size:12.5px}
+.sg-table th{position:sticky;top:0;background:#0f1c30;color:var(--acc2);font-weight:600;text-align:left;padding:10px 11px;border-bottom:1px solid var(--line2);z-index:1}
+.sg-table td{padding:9px 11px;border-bottom:1px solid var(--line);color:var(--sub);vertical-align:top}
+.sg-table tr{cursor:pointer}
+.sg-table tr:hover td{background:rgba(56,189,248,.05)}
+.sg-table tr.sel td{background:rgba(56,189,248,.11)}
+.sg-table .mid{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;white-space:nowrap}
+.sg-table .cn{color:var(--txt)}
+.sg-badge{display:inline-block;font-size:11px;border:1px solid var(--line2);border-radius:100px;padding:2px 8px;color:var(--muted)}
+.sg-badge.h2e{color:var(--acc2);border-color:rgba(34,211,238,.35)}
+.sg-badge.e2h{color:var(--gold);border-color:rgba(251,191,36,.35)}
+.sg-badge.bi{color:var(--acc3);border-color:rgba(129,140,248,.35)}
+.sg-detail{margin-top:14px;border:1px solid var(--line2);border-radius:12px;padding:16px;background:rgba(56,189,248,.04)}
+.sg-detail h4{font-size:15px;margin-bottom:6px;color:var(--txt)}
+.sg-detail .mono{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--acc2);font-size:13px}
+.sg-detail p{font-size:13px;color:var(--sub);margin-top:8px}
+.sg-source{font-size:12px;color:var(--muted)}
+.sg-source a{color:var(--acc2)}
+@media(max-width:640px){
+  .sg-filters input,.sg-filters select{min-width:100%}
+  .sg-count{margin-left:0;width:100%}
+  .sg-table-wrap{max-height:420px}
+}
+
 /* mobile responsive */
 @media(max-width:820px){
   .nav{flex-wrap:wrap;gap:8px;padding:10px 16px}
@@ -694,6 +725,43 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
         </div>
       </div>
 
+      <!-- SECS/GEM LOOKUP -->
+      <div class="panel" data-panel="secsgem">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+            <h4 style="margin-bottom:0">SECS/GEM 通信指令查询</h4>
+            <div class="sg-source">数据来源：<a href="https://ai-mst.com/secs-gem-reference/" target="_blank" rel="noopener">ai-mst.com/secs-gem-reference</a> · 同步于 2026-11-30</div>
+          </div>
+          <div class="sg-filters" style="margin-top:16px">
+            <div style="flex:2">
+              <label for="sgSearch">关键词（编号 / 英文 / 中文 / 说明）</label>
+              <input id="sgSearch" type="text" placeholder="例如 S1F3、SSR、报警、Event Report">
+            </div>
+            <div>
+              <label for="sgStream">Stream</label>
+              <select id="sgStream"><option value="">全部</option></select>
+            </div>
+            <div>
+              <label for="sgDir">方向</label>
+              <select id="sgDir"><option value="">全部</option><option value="H→E">H→E</option><option value="E→H">E→H</option><option value="H↔E">H↔E</option></select>
+            </div>
+            <div>
+              <label for="sgReply">需回复</label>
+              <select id="sgReply"><option value="">全部</option><option value="Yes">Yes</option><option value="No">No</option></select>
+            </div>
+            <div class="sg-count" id="sgCount"></div>
+          </div>
+          <div class="sg-table-wrap">
+            <table class="sg-table">
+              <thead><tr><th>编号</th><th>英文名称 / 缩写</th><th>中文含义</th><th>方向</th><th>回复</th><th>类别</th><th>说明</th></tr></thead>
+              <tbody id="sgBody"></tbody>
+            </table>
+          </div>
+          <div class="sg-detail" id="sgDetail"></div>
+          <div class="hint" style="margin-top:10px">仅供工程查询参考；实际报文结构与参数以 SEMI 标准及设备厂商手册为准。</div>
+        </div>
+      </div>
+
       <!-- EXPORT -->
       <div class="panel" data-panel="export">
         <div class="box">
@@ -731,12 +799,155 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
   var tools = [
     { id:"map", flag:true, title:"晶圆缺陷分布图", desc:"把坐标数据画成晶圆图，自动统计中心区、边缘环与主要缺陷类型。", meta:"FLAGSHIP · CSV / 粘贴 · 本地 SVG", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="16" cy="9" r="1" fill="currentColor"/></svg>' },
     { id:"wafermap", title:"WaferMap 构建逻辑", desc:"16:9 工程图解：从 DiePitch / DieIndex 到 DieOrigin、坐标差与 XREL / YREL 落点。", meta:"16:9 · 四面板流程 · 中文标注", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="7" cy="7" r="1.4" fill="currentColor"/></svg>' },
+    { id:"secsgem", title:"SECS/GEM 指令查询", desc:"按 SxxFxx、中英文名称、方向或用途检索 83 条 SECS/GEM 通信指令。", meta:"83 条 · S1/S2/S3/S5/S6/S7/S9/S10/S14/S15/S16", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg>' },
     { id:"oee", title:"稼动率与节拍", desc:"按计划时长、运行时长、产出与目标节拍核算设备效率。", meta:"OEE · 产能 · 损失时长", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 2h6M12 5v2"/></svg>' },
     { id:"capture", title:"检出率与误报率", desc:"输入 TP / FN / FP / TN，计算召回率、精确率与 F1。", meta:"召回 · 精确 · F1", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l5 5L20 6"/><circle cx="12" cy="12" r="10"/></svg>' },
     { id:"density", title:"缺陷密度", desc:"按晶圆尺寸与边缘排除区计算单位面积缺陷数。", meta:"defects/cm² · 面积修正", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>' },
     { id:"trend", title:"批次缺陷趋势", desc:"按晶圆号绘制缺陷数折线，快速识别异常批次。", meta:"趋势 · 均值 · 极值", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18h18M4 15l5-5 4 3 7-8"/><circle cx="20" cy="5" r="1.5" fill="currentColor"/></svg>' },
     { id:"export", title:"数据导出", desc:"将当前会话的缺陷与指标导出为 CSV / JSON。", meta:"CSV · JSON · 本地下载", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>' }
   ];
+
+  var sgData = [
+    {id:"S1F1",stream:"S1",fn:"1",name:"Are You There",abbr:"R",cn:"在线确认 / 你在吗",dir:"H↔E",reply:"Yes",category:"通信与状态",desc:"最基本的通信确认消息，Host 或设备均可发起，对方以 S1F2 回复；用于心跳检测和通信状态确认。GEM 必须。",scope:"GEM"},
+    {id:"S1F2",stream:"S1",fn:"2",name:"On Line Data",abbr:"",cn:"在线数据",dir:"H↔E",reply:"No",category:"通信与状态",desc:"S1F1 的回复，可包含设备型号 MDLN 和软件版本 SOFTREV；空 List 表示设备存在但不提供详细信息。",scope:"GEM"},
+    {id:"S1F3",stream:"S1",fn:"3",name:"Selected Equipment Status Request",abbr:"SSR",cn:"选择设备状态请求",dir:"H→E",reply:"Yes",category:"通信与状态",desc:"Host 请求指定状态变量 SV 的当前值；SVID 列表为空时返回所有 SV；常用于状态监控、FDC、EAP 数据采集。",scope:"GEM"},
+    {id:"S1F4",stream:"S1",fn:"4",name:"Selected Equipment Status Data",abbr:"SSD",cn:"选择设备状态数据",dir:"E→H",reply:"No",category:"通信与状态",desc:"S1F3 的回复，按请求顺序返回每个 SV 的当前值，数据类型与 SV 定义一致。",scope:"GEM"},
+    {id:"S1F11",stream:"S1",fn:"11",name:"Status Variable Namelist Request",abbr:"SVNR",cn:"状态变量名称列表请求",dir:"H→E",reply:"Yes",category:"通信与状态",desc:"查询指定 SVID 的 SVNAME 和 UNITS；SVID 为空时返回全部 SV 定义；用于上线初始化和设备数据字典获取。",scope:"GEM"},
+    {id:"S1F12",stream:"S1",fn:"12",name:"Status Variable Namelist Reply",abbr:"SVNRR",cn:"状态变量名称列表回复",dir:"E→H",reply:"No",category:"通信与状态",desc:"返回每个 SV 的 SVID、SVNAME、UNITS 信息。",scope:"GEM"},
+    {id:"S1F13",stream:"S1",fn:"13",name:"Establish Communications Request",abbr:"CR",cn:"建立通信请求",dir:"H↔E",reply:"Yes",category:"通信与状态",desc:"通信建立关键消息，通常由设备启动后发给 Host，也可由 Host 发起；成功后设备从 NOT COMMUNICATING 转为 COMMUNICATING。",scope:"GEM"},
+    {id:"S1F14",stream:"S1",fn:"14",name:"Establish Communications Acknowledge",abbr:"CRA",cn:"建立通信确认",dir:"H↔E",reply:"No",category:"通信与状态",desc:"S1F13 的确认回复；COMMACK=0 表示接受，非零表示拒绝。",scope:"GEM"},
+    {id:"S1F15",stream:"S1",fn:"15",name:"Request OFF-LINE",abbr:"ROFL",cn:"请求离线",dir:"H→E",reply:"Yes",category:"通信与状态",desc:"Host 请求设备从 ONLINE 切换到 OFFLINE 状态，设备以 S1F16 回复确认。",scope:"GEM"},
+    {id:"S1F16",stream:"S1",fn:"16",name:"OFF-LINE Acknowledge",abbr:"OFLA",cn:"离线确认",dir:"E→H",reply:"No",category:"通信与状态",desc:"S1F15 的回复；OFLACK=0 表示接受。",scope:"GEM"},
+    {id:"S1F17",stream:"S1",fn:"17",name:"Request ON-LINE",abbr:"RONL",cn:"请求在线",dir:"H→E",reply:"Yes",category:"通信与状态",desc:"Host 请求设备从 OFFLINE 切换到 ONLINE 状态，设备以 S1F18 回复。",scope:"GEM"},
+    {id:"S1F18",stream:"S1",fn:"18",name:"ON-LINE Acknowledge",abbr:"ONLA",cn:"在线确认",dir:"E→H",reply:"No",category:"通信与状态",desc:"S1F17 的回复；ONLACK=0 表示接受，1=拒绝，2=设备已在线。",scope:"GEM"},
+    {id:"S2F13",stream:"S2",fn:"13",name:"Equipment Constant Request",abbr:"ECR",cn:"设备常量请求",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"Host 请求指定 ECID 对应的设备常量值；ECID 为空时返回所有 EC；EC 如温度设定值、速度上限等。",scope:"GEM"},
+    {id:"S2F14",stream:"S2",fn:"14",name:"Equipment Constant Data",abbr:"ECD",cn:"设备常量数据",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F13 的回复，按顺序返回 EC 值。",scope:"GEM"},
+    {id:"S2F15",stream:"S2",fn:"15",name:"New Equipment Constant Send",abbr:"ECS",cn:"新设备常量发送",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"Host 写入新的 EC 值，是远程修改设备参数的主要方式；设备需在 ONLINE/REMOTE 状态。",scope:"GEM"},
+    {id:"S2F16",stream:"S2",fn:"16",name:"New Equipment Constant Ack",abbr:"ECA",cn:"新设备常量确认",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F15 的回复；EAC=0 表示成功，1=拒绝，2=忙，3=无效。",scope:"GEM"},
+    {id:"S2F17",stream:"S2",fn:"17",name:"Date and Time Request",abbr:"DTR",cn:"日期时间请求",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"Host 查询设备当前日期和时间，用于时间同步校验。",scope:"GEM"},
+    {id:"S2F18",stream:"S2",fn:"18",name:"Date and Time Data",abbr:"DTD",cn:"日期时间数据",dir:"E→H",reply:"No",category:"参数与报告",desc:"返回设备当前时间，格式 YYYYMMDDHHMMSScc。",scope:"GEM"},
+    {id:"S2F29",stream:"S2",fn:"29",name:"Equipment Constant Namelist Request",abbr:"ECNR",cn:"设备常量名称列表请求",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"查询指定 ECID 的名称、最小值、最大值、默认值和单位；用于初始化阶段获取参数定义。",scope:"GEM"},
+    {id:"S2F30",stream:"S2",fn:"30",name:"Equipment Constant Namelist",abbr:"ECN",cn:"设备常量名称列表",dir:"E→H",reply:"No",category:"参数与报告",desc:"返回每个 EC 的 ECID、ECNAME、ECMIN、ECMAX、ECDEF、UNITS。",scope:"GEM"},
+    {id:"S2F31",stream:"S2",fn:"31",name:"Date and Time Set Request",abbr:"DTS",cn:"日期时间设置请求",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"Host 向设备发送时间同步命令。",scope:"GEM"},
+    {id:"S2F32",stream:"S2",fn:"32",name:"Date and Time Set Acknowledge",abbr:"",cn:"日期时间设置确认",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F31 的确认；TIACK=0 表示成功，1=错误。",scope:"GEM"},
+    {id:"S2F33",stream:"S2",fn:"33",name:"Define Report",abbr:"DR",cn:"定义报告",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"Host 定义报告，建立 RPTID → DVID/VID 映射；事件/报告配置三步骤第一步。",scope:"GEM"},
+    {id:"S2F34",stream:"S2",fn:"34",name:"Define Report Acknowledge",abbr:"DRA",cn:"定义报告确认",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F33 的确认；DRACK=0 表示接受。",scope:"GEM"},
+    {id:"S2F35",stream:"S2",fn:"35",name:"Link Event Report",abbr:"LER",cn:"关联事件报告",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"将 RPTID 关联到 CEID；事件触发时设备自动发送 S6F11；事件/报告配置三步骤第二步。",scope:"GEM"},
+    {id:"S2F36",stream:"S2",fn:"36",name:"Link Event Report Acknowledge",abbr:"LERA",cn:"关联事件报告确认",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F35 的确认；LRACK=0 表示成功。",scope:"GEM"},
+    {id:"S2F37",stream:"S2",fn:"37",name:"Enable/Disable Event Report",abbr:"EDER",cn:"启用/禁用事件报告",dir:"H→E",reply:"Yes",category:"参数与报告",desc:"控制哪些 CEID 被激活；CEED=TRUE 启用，FALSE 禁用；CEID 为空表示全部；事件/报告配置三步骤第三步。",scope:"GEM"},
+    {id:"S2F38",stream:"S2",fn:"38",name:"Enable/Disable Event Report Ack",abbr:"EDEA",cn:"启用/禁用事件报告确认",dir:"E→H",reply:"No",category:"参数与报告",desc:"S2F37 的确认；ERACK=0 表示成功。",scope:"GEM"},
+    {id:"S2F41",stream:"S2",fn:"41",name:"Host Command Send",abbr:"HCS",cn:"主机命令发送",dir:"H→E",reply:"Yes",category:"远程命令",desc:"Host 发送远程命令，如 START、STOP、PAUSE、RESUME、ABORT；可带参数；设备需 ONLINE/REMOTE 状态。",scope:"GEM"},
+    {id:"S2F42",stream:"S2",fn:"42",name:"Host Command Acknowledge",abbr:"HCA",cn:"主机命令确认",dir:"E→H",reply:"No",category:"远程命令",desc:"S2F41 的回复；HCACK 表示命令执行结果。",scope:"GEM"},
+    {id:"S2F43",stream:"S2",fn:"43",name:"Reset Spooling Streams and Functions",abbr:"",cn:"重置 Spooling Streams 和 Functions",dir:"H→E",reply:"Yes",category:"远程命令",desc:"Host 重新配置设备 Spooling 消息缓存策略；Host 掉线恢复后用于数据恢复。",scope:"GEM"},
+    {id:"S2F44",stream:"S2",fn:"44",name:"Reset Spooling Ack",abbr:"",cn:"重置 Spooling 确认",dir:"E→H",reply:"No",category:"远程命令",desc:"S2F43 的确认；RSPACK=0 表示成功。",scope:"GEM"},
+    {id:"S3F17",stream:"S3",fn:"17",name:"Carrier Action Request",abbr:"CAR",cn:"载具动作请求",dir:"H→E",reply:"Yes",category:"载具管理",desc:"Host 请求设备执行 Carrier 相关动作，如绑定端口、接收载具等；GEM300 载具管理核心消息。",scope:"GEM300"},
+    {id:"S3F18",stream:"S3",fn:"18",name:"Carrier Action Acknowledge",abbr:"",cn:"载具动作确认",dir:"E→H",reply:"No",category:"载具管理",desc:"S3F17 的确认；CAACK 返回执行结果，0=成功。",scope:"GEM300"},
+    {id:"S5F1",stream:"S5",fn:"1",name:"Alarm Report Send",abbr:"ARS",cn:"报警报告发送",dir:"E→H",reply:"Yes",category:"报警管理",desc:"设备发生报警时主动发送给 Host；包含 ALCD、ALID、ALTX；ALCD bit8 表示 SET 或 CLEAR。",scope:"GEM"},
+    {id:"S5F2",stream:"S5",fn:"2",name:"Alarm Report Acknowledge",abbr:"ARA",cn:"报警报告确认",dir:"H→E",reply:"No",category:"报警管理",desc:"S5F1 的确认；ACKC5=0 表示收到。",scope:"GEM"},
+    {id:"S5F3",stream:"S5",fn:"3",name:"Enable/Disable Alarm Send",abbr:"EAS",cn:"启用/禁用报警发送",dir:"H→E",reply:"Yes",category:"报警管理",desc:"Host 控制哪些报警需要上报；ALED bit8=1 启用，0 禁用。",scope:"GEM"},
+    {id:"S5F4",stream:"S5",fn:"4",name:"Enable/Disable Alarm Ack",abbr:"EAA",cn:"启用/禁用报警确认",dir:"E→H",reply:"No",category:"报警管理",desc:"S5F3 的确认；ACKC5=0 表示成功。",scope:"GEM"},
+    {id:"S5F5",stream:"S5",fn:"5",name:"List Alarms Request",abbr:"LAR",cn:"报警列表请求",dir:"H→E",reply:"Yes",category:"报警管理",desc:"查询指定 ALID 的当前状态和信息；ALID 为空返回所有报警。",scope:"GEM"},
+    {id:"S5F6",stream:"S5",fn:"6",name:"List Alarm Data",abbr:"LAD",cn:"报警列表数据",dir:"E→H",reply:"No",category:"报警管理",desc:"返回每个报警的 ALCD、ALID、ALTX。",scope:"GEM"},
+    {id:"S6F1",stream:"S6",fn:"1",name:"Trace Data Send",abbr:"TDS",cn:"Trace 数据发送",dir:"E→H",reply:"Yes",category:"数据采集与事件",desc:"设备按 Trace 配置周期性发送采样数据；包含 TRID、SMPLN、STIME 和采样值列表。",scope:"GEM"},
+    {id:"S6F2",stream:"S6",fn:"2",name:"Trace Data Acknowledge",abbr:"",cn:"Trace 数据确认",dir:"H→E",reply:"No",category:"数据采集与事件",desc:"S6F1 的确认；ACKC6=0 表示确认。",scope:"GEM"},
+    {id:"S6F11",stream:"S6",fn:"11",name:"Event Report Send",abbr:"ERS",cn:"事件报告发送",dir:"E→H",reply:"Yes",category:"数据采集与事件",desc:"已启用 CEID 被触发时设备自动发送；包含 DATAID、CEID 和报告数据；是 FDC、SPC、EAP 的核心数据来源。配置依赖 S2F33、S2F35、S2F37。",scope:"GEM"},
+    {id:"S6F12",stream:"S6",fn:"12",name:"Event Report Acknowledge",abbr:"ERA",cn:"事件报告确认",dir:"H→E",reply:"No",category:"数据采集与事件",desc:"S6F11 的确认；ACKC6=0 表示成功。",scope:"GEM"},
+    {id:"S6F15",stream:"S6",fn:"15",name:"Event Report Request",abbr:"ERR",cn:"事件报告请求",dir:"H→E",reply:"Yes",category:"数据采集与事件",desc:"Host 主动请求指定 CEID 的报告数据，不等待事件触发。",scope:"GEM"},
+    {id:"S6F16",stream:"S6",fn:"16",name:"Event Report Data",abbr:"ERD",cn:"事件报告数据",dir:"E→H",reply:"No",category:"数据采集与事件",desc:"S6F15 的回复，结构同 S6F11。",scope:"GEM"},
+    {id:"S6F19",stream:"S6",fn:"19",name:"Individual Report Request",abbr:"",cn:"单个报告请求",dir:"H→E",reply:"Yes",category:"数据采集与事件",desc:"Host 直接请求指定 RPTID 的数据。",scope:"GEM"},
+    {id:"S6F20",stream:"S6",fn:"20",name:"Individual Report Data",abbr:"",cn:"单个报告数据",dir:"E→H",reply:"No",category:"数据采集与事件",desc:"返回 RPTID 对应的变量值列表。",scope:"GEM"},
+    {id:"S7F1",stream:"S7",fn:"1",name:"Process Program Load Inquire",abbr:"PPLI",cn:"配方下载询问 / 工艺程序加载询问",dir:"H→E",reply:"Yes",category:"配方管理",desc:"Host 下载配方前询问是否可接收；包含 PPID 和配方长度；设备以 S7F2 回复。",scope:"GEM"},
+    {id:"S7F2",stream:"S7",fn:"2",name:"Process Program Load Grant",abbr:"PPLG",cn:"配方下载许可",dir:"E→H",reply:"No",category:"配方管理",desc:"S7F1 的回复；PPGNT=0 表示同意接收配方。",scope:"GEM"},
+    {id:"S7F3",stream:"S7",fn:"3",name:"Process Program Send",abbr:"PPS",cn:"配方发送",dir:"H→E",reply:"Yes",category:"配方管理",desc:"S7F2 同意后，Host 发送完整配方数据；PPBODY 为二进制内容。",scope:"GEM"},
+    {id:"S7F4",stream:"S7",fn:"4",name:"Process Program Acknowledge",abbr:"PPA",cn:"配方确认",dir:"E→H",reply:"No",category:"配方管理",desc:"S7F3 的确认；ACKC7=0 表示接收成功。",scope:"GEM"},
+    {id:"S7F5",stream:"S7",fn:"5",name:"Process Program Request",abbr:"PPR",cn:"配方请求 / 上传请求",dir:"H→E",reply:"Yes",category:"配方管理",desc:"Host 请求从设备读取指定配方内容。",scope:"GEM"},
+    {id:"S7F6",stream:"S7",fn:"6",name:"Process Program Data",abbr:"PPD",cn:"配方数据",dir:"E→H",reply:"No",category:"配方管理",desc:"返回 PPID 和对应配方内容。",scope:"GEM"},
+    {id:"S7F17",stream:"S7",fn:"17",name:"Delete Process Program Send",abbr:"DPPS",cn:"删除配方发送",dir:"H→E",reply:"Yes",category:"配方管理",desc:"Host 请求删除指定 PPID 的配方；PPID 为空表示删除全部。",scope:"GEM"},
+    {id:"S7F18",stream:"S7",fn:"18",name:"Delete Process Program Ack",abbr:"",cn:"删除配方确认",dir:"E→H",reply:"No",category:"配方管理",desc:"S7F17 的确认；ACKC7=0 表示成功。",scope:"GEM"},
+    {id:"S7F19",stream:"S7",fn:"19",name:"Current EPPD Request",abbr:"",cn:"当前 EPPD 请求",dir:"H→E",reply:"Yes",category:"配方管理",desc:"Host 请求设备返回当前存储的所有配方 ID 列表。",scope:"GEM"},
+    {id:"S7F20",stream:"S7",fn:"20",name:"Current EPPD Data",abbr:"",cn:"当前 EPPD 数据",dir:"E→H",reply:"No",category:"配方管理",desc:"返回设备上所有配方的 PPID 列表。",scope:"GEM"},
+    {id:"S9F1",stream:"S9",fn:"1",name:"Unrecognized Device ID",abbr:"UDN",cn:"无法识别设备 ID",dir:"E→H",reply:"No",category:"错误处理",desc:"设备收到不属于自己的消息时发送；MHEAD 包含原消息前 10 字节。",scope:"GEM"},
+    {id:"S9F3",stream:"S9",fn:"3",name:"Unrecognized Stream Type",abbr:"USN",cn:"无法识别 Stream 类型",dir:"E→H",reply:"No",category:"错误处理",desc:"设备收到不支持的 Stream 时发送。",scope:"GEM"},
+    {id:"S9F5",stream:"S9",fn:"5",name:"Unrecognized Function Type",abbr:"UFN",cn:"无法识别 Function 类型",dir:"E→H",reply:"No",category:"错误处理",desc:"设备收到不支持的 Function 时发送。",scope:"GEM"},
+    {id:"S9F7",stream:"S9",fn:"7",name:"Illegal Data",abbr:"IDN",cn:"非法数据",dir:"E→H",reply:"No",category:"错误处理",desc:"消息数据体格式不正确。",scope:"GEM"},
+    {id:"S9F9",stream:"S9",fn:"9",name:"Transaction Timer Timeout",abbr:"TTN",cn:"事务超时 / T3 超时",dir:"E→H",reply:"No",category:"错误处理",desc:"设备等待 Reply 超过 T3 定时器时发送；联机调试中常见错误。",scope:"GEM"},
+    {id:"S9F11",stream:"S9",fn:"11",name:"Data Too Long",abbr:"DLN",cn:"数据过长",dir:"E→H",reply:"No",category:"错误处理",desc:"接收到的消息数据超过设备缓冲区限制。",scope:"GEM"},
+    {id:"S9F13",stream:"S9",fn:"13",name:"Conversation Timeout",abbr:"CTN",cn:"会话超时",dir:"E→H",reply:"No",category:"错误处理",desc:"多块 Multi-block 消息传输过程中超时。",scope:"GEM"},
+    {id:"S10F1",stream:"S10",fn:"1",name:"Terminal Request",abbr:"TR",cn:"终端请求",dir:"H→E",reply:"Yes",category:"终端显示",desc:"Host 向设备操作员界面发送文本消息，显示在指定终端 TID 上。",scope:"GEM"},
+    {id:"S10F2",stream:"S10",fn:"2",name:"Terminal Request Acknowledge",abbr:"",cn:"终端请求确认",dir:"E→H",reply:"No",category:"终端显示",desc:"S10F1 的确认；ACKC10=0 表示消息已显示。",scope:"GEM"},
+    {id:"S10F3",stream:"S10",fn:"3",name:"Terminal Display, Single",abbr:"TDS",cn:"单行终端显示",dir:"H→E",reply:"Yes",category:"终端显示",desc:"Host 向设备终端发送单行文本。",scope:"GEM"},
+    {id:"S10F4",stream:"S10",fn:"4",name:"Terminal Display, Single Ack",abbr:"",cn:"单行终端显示确认",dir:"E→H",reply:"No",category:"终端显示",desc:"S10F3 的确认；ACKC10=0 表示成功。",scope:"GEM"},
+    {id:"S10F5",stream:"S10",fn:"5",name:"Terminal Display, Multi-Block",abbr:"TDM",cn:"多行终端显示",dir:"H→E",reply:"Yes",category:"终端显示",desc:"Host 向设备终端发送多行文本内容。",scope:"GEM"},
+    {id:"S10F6",stream:"S10",fn:"6",name:"Terminal Display, Multi-Block Ack",abbr:"",cn:"多行终端显示确认",dir:"E→H",reply:"No",category:"终端显示",desc:"S10F5 的确认；ACKC10=0 表示成功。",scope:"GEM"},
+    {id:"S10F9",stream:"S10",fn:"9",name:"Broadcast",abbr:"BC",cn:"广播",dir:"H→E",reply:"Yes",category:"终端显示",desc:"Host 向设备所有终端广播显示文本。",scope:"GEM"},
+    {id:"S10F10",stream:"S10",fn:"10",name:"Broadcast Acknowledge",abbr:"",cn:"广播确认",dir:"E→H",reply:"No",category:"终端显示",desc:"S10F9 的确认；ACKC10=0 表示成功。",scope:"GEM"},
+    {id:"S14F1",stream:"S14",fn:"1",name:"GetAttr Request",abbr:"",cn:"获取属性请求",dir:"H→E",reply:"Yes",category:"GEM300 属性",desc:"GEM300 中查询对象属性的通用消息；对象可为 Substrate、Carrier、Port 等。",scope:"GEM300"},
+    {id:"S14F2",stream:"S14",fn:"2",name:"GetAttr Data",abbr:"",cn:"获取属性数据",dir:"E→H",reply:"No",category:"GEM300 属性",desc:"返回请求的对象属性数据。",scope:"GEM300"},
+    {id:"S14F9",stream:"S14",fn:"9",name:"SetAttr Request",abbr:"",cn:"设置属性请求",dir:"H→E",reply:"Yes",category:"GEM300 属性",desc:"设置 GEM300 对象的属性值。",scope:"GEM300"},
+    {id:"S14F10",stream:"S14",fn:"10",name:"SetAttr Data",abbr:"",cn:"设置属性数据 / 确认",dir:"E→H",reply:"No",category:"GEM300 属性",desc:"返回对象属性设置结果。",scope:"GEM300"},
+    {id:"S15F3",stream:"S15",fn:"3",name:"Recipe Namespace Action Req",abbr:"",cn:"配方命名空间操作请求",dir:"H→E",reply:"Yes",category:"GEM300 配方",desc:"GEM300 增强配方管理消息，支持配方版本控制和命名空间。",scope:"GEM300"},
+    {id:"S15F4",stream:"S15",fn:"4",name:"Recipe Namespace Action Ack",abbr:"",cn:"配方命名空间操作确认",dir:"E→H",reply:"No",category:"GEM300 配方",desc:"S15F3 的回复，返回配方命名空间操作结果。",scope:"GEM300"},
+    {id:"S16F5",stream:"S16",fn:"5",name:"Process Job Create Req",abbr:"PJC",cn:"加工作业创建请求",dir:"H→E",reply:"Yes",category:"GEM300 作业",desc:"GEM300 中创建 Process Job 的消息；定义作业 ID、配方、物料列表等；加工管理核心消息。",scope:"GEM300"},
+    {id:"S16F6",stream:"S16",fn:"6",name:"Process Job Create Ack",abbr:"",cn:"加工作业创建确认",dir:"E→H",reply:"No",category:"GEM300 作业",desc:"S16F5 的回复，返回创建结果。",scope:"GEM300"},
+    {id:"S16F11",stream:"S16",fn:"11",name:"Process Job Command Req",abbr:"",cn:"加工作业命令请求",dir:"H→E",reply:"Yes",category:"GEM300 作业",desc:"对已创建的 Process Job 发送 START、STOP、ABORT、PAUSE、RESUME 等控制命令。",scope:"GEM300"},
+    {id:"S16F12",stream:"S16",fn:"12",name:"Process Job Command Ack",abbr:"",cn:"加工作业命令确认",dir:"E→H",reply:"No",category:"GEM300 作业",desc:"S16F11 的回复，返回命令执行结果。",scope:"GEM300"}
+  ];
+
+  var sgStreamSel = document.getElementById("sgStream");
+  Array.from(new Set(sgData.map(function(r){ return r.stream; }))).forEach(function(s){
+    var o = document.createElement("option"); o.value = s; o.textContent = s; sgStreamSel.appendChild(o);
+  });
+
+  function sgEscape(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function sgBadge(d){
+    var cls = d === "H→E" ? "h2e" : (d === "E→H" ? "e2h" : "bi");
+    return '<span class="sg-badge ' + cls + '">' + sgEscape(d) + '</span>';
+  }
+  function sgRender(){
+    var q = document.getElementById("sgSearch").value.trim().toLowerCase();
+    var st = sgStreamSel.value;
+    var dr = document.getElementById("sgDir").value;
+    var rp = document.getElementById("sgReply").value;
+    var list = sgData.filter(function(r){
+      var hay = [r.id, r.name, r.abbr, r.cn, r.category, r.desc, r.scope].join(" ").toLowerCase();
+      return (!q || hay.indexOf(q) >= 0) && (!st || r.stream === st) && (!dr || r.dir === dr) && (!rp || r.reply === rp);
+    });
+    document.getElementById("sgBody").innerHTML = list.map(function(r){
+      var idx = sgData.indexOf(r);
+      var nm = r.name + (r.abbr ? " <span style=\"color:var(--muted)\">(" + sgEscape(r.abbr) + ")</span>" : "");
+      return '<tr data-idx="' + idx + '"><td class="mid">' + sgEscape(r.id) + '</td><td>' + nm + '</td><td class="cn">' + sgEscape(r.cn) + '</td><td>' + sgBadge(r.dir) + '</td><td>' + sgEscape(r.reply) + '</td><td>' + sgEscape(r.category) + '</td><td>' + sgEscape(r.desc) + '</td></tr>';
+    }).join("");
+    document.getElementById("sgCount").textContent = "显示 " + list.length + " / " + sgData.length + " 条";
+    if(list.length) sgSelect(sgData.indexOf(list[0]));
+    else document.getElementById("sgDetail").innerHTML = "<p>没有匹配的指令，请调整筛选条件。</p>";
+  }
+  function sgSelect(idx){
+    var r = sgData[idx];
+    document.querySelectorAll("#sgBody tr").forEach(function(tr){ tr.classList.toggle("sel", Number(tr.dataset.idx) === idx); });
+    document.getElementById("sgDetail").innerHTML =
+      "<h4>" + sgEscape(r.id) + " · " + sgEscape(r.cn) + "</h4>" +
+      "<div class=\"mono\">" + sgEscape(r.name) + (r.abbr ? " (" + sgEscape(r.abbr) + ")" : "") + "</div>" +
+      "<p>" + sgEscape(r.desc) + "</p>" +
+      "<p>方向：" + sgEscape(r.dir) + "　回复：" + sgEscape(r.reply) + "　类别：" + sgEscape(r.category) + "　范围：" + sgEscape(r.scope) + "</p>" +
+      "<button type=\"button\" class=\"btn gho\" id=\"sgCopy\" style=\"margin-top:10px\">复制该条</button>";
+    document.getElementById("sgCopy").addEventListener("click", function(){
+      var text = [r.id, r.name, r.abbr, r.cn, r.dir, r.reply, r.category, r.scope, r.desc].filter(Boolean).join(" | ");
+      navigator.clipboard.writeText(text).then(function(){
+        document.getElementById("sgCopy").textContent = "已复制";
+      });
+    });
+  }
+  ["sgSearch","sgStream","sgDir","sgReply"].forEach(function(id){
+    document.getElementById(id).addEventListener(id === "sgSearch" ? "input" : "change", sgRender);
+  });
+  document.getElementById("sgBody").addEventListener("click", function(e){
+    var tr = e.target.closest("tr"); if(tr) sgSelect(Number(tr.dataset.idx));
+  });
+  sgRender();
 
   var grid = document.getElementById("toolGrid");
   var tabs = document.getElementById("wbTabs");
