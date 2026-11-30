@@ -730,7 +730,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
         <div class="box">
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
             <h4 style="margin-bottom:0">SECS/GEM 通信指令查询</h4>
-            <div class="sg-source">数据来源：<a href="https://ai-mst.com/secs-gem-reference/" target="_blank" rel="noopener">ai-mst.com/secs-gem-reference</a> · 同步于 2026-11-30</div>
+            <div class="sg-source">数据来源：<a href="https://ai-mst.com/secs-gem-reference/" target="_blank" rel="noopener">AI-MST</a> · <a href="https://secsgem.net/secs_gem_specification.php" target="_blank" rel="noopener">secsgem.net</a> · <a href="https://blog.poychang.net/about-secs-gem" target="_blank" rel="noopener">Stream 分类参考</a> · 同步于 2026-11-30</div>
           </div>
           <div class="sg-filters" style="margin-top:16px">
             <div style="flex:2">
@@ -743,7 +743,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
             </div>
             <div>
               <label for="sgDir">方向</label>
-              <select id="sgDir"><option value="">全部</option><option value="H→E">H→E</option><option value="E→H">E→H</option><option value="H↔E">H↔E</option></select>
+              <select id="sgDir"><option value="">全部</option><option value="H→E">H→E</option><option value="E→H">E→H</option><option value="H↔E">H↔E</option><option value="P→S">P→S</option><option value="S→P">S→P</option><option value="P↔S">P↔S</option></select>
             </div>
             <div>
               <label for="sgReply">需回复</label>
@@ -758,7 +758,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
             </table>
           </div>
           <div class="sg-detail" id="sgDetail"></div>
-          <div class="hint" style="margin-top:10px">仅供工程查询参考；实际报文结构与参数以 SEMI 标准及设备厂商手册为准。</div>
+          <div class="hint" style="margin-top:10px">S11 为已删除 Stream，S19 非 SEMI E5 标准 Stream；S17/S18 仅按公开速查表补录。实际报文结构与参数以 SEMI 标准及设备厂商手册为准。</div>
         </div>
       </div>
 
@@ -799,7 +799,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
   var tools = [
     { id:"map", flag:true, title:"晶圆缺陷分布图", desc:"把坐标数据画成晶圆图，自动统计中心区、边缘环与主要缺陷类型。", meta:"FLAGSHIP · CSV / 粘贴 · 本地 SVG", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="16" cy="9" r="1" fill="currentColor"/></svg>' },
     { id:"wafermap", title:"WaferMap 构建逻辑", desc:"16:9 工程图解：从 DiePitch / DieIndex 到 DieOrigin、坐标差与 XREL / YREL 落点。", meta:"16:9 · 四面板流程 · 中文标注", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="7" cy="7" r="1.4" fill="currentColor"/></svg>' },
-    { id:"secsgem", title:"SECS/GEM 指令查询", desc:"按 SxxFxx、中英文名称、方向或用途检索 83 条 SECS/GEM 通信指令。", meta:"83 条 · S1/S2/S3/S5/S6/S7/S9/S10/S14/S15/S16", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg>' },
+    { id:"secsgem", title:"SECS/GEM 指令查询", desc:"按 SxxFxx、中英文名称、方向或用途检索 83 条 SECS/GEM 通信指令。", meta:"170 条 · S1-S19（含 S11 已删除、S19 非标准说明）", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg>' },
     { id:"oee", title:"稼动率与节拍", desc:"按计划时长、运行时长、产出与目标节拍核算设备效率。", meta:"OEE · 产能 · 损失时长", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 2h6M12 5v2"/></svg>' },
     { id:"capture", title:"检出率与误报率", desc:"输入 TP / FN / FP / TN，计算召回率、精确率与 F1。", meta:"召回 · 精确 · F1", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l5 5L20 6"/><circle cx="12" cy="12" r="10"/></svg>' },
     { id:"density", title:"缺陷密度", desc:"按晶圆尺寸与边缘排除区计算单位面积缺陷数。", meta:"defects/cm² · 面积修正", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>' },
@@ -890,7 +890,94 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
     {id:"S16F5",stream:"S16",fn:"5",name:"Process Job Create Req",abbr:"PJC",cn:"加工作业创建请求",dir:"H→E",reply:"Yes",category:"GEM300 作业",desc:"GEM300 中创建 Process Job 的消息；定义作业 ID、配方、物料列表等；加工管理核心消息。",scope:"GEM300"},
     {id:"S16F6",stream:"S16",fn:"6",name:"Process Job Create Ack",abbr:"",cn:"加工作业创建确认",dir:"E→H",reply:"No",category:"GEM300 作业",desc:"S16F5 的回复，返回创建结果。",scope:"GEM300"},
     {id:"S16F11",stream:"S16",fn:"11",name:"Process Job Command Req",abbr:"",cn:"加工作业命令请求",dir:"H→E",reply:"Yes",category:"GEM300 作业",desc:"对已创建的 Process Job 发送 START、STOP、ABORT、PAUSE、RESUME 等控制命令。",scope:"GEM300"},
-    {id:"S16F12",stream:"S16",fn:"12",name:"Process Job Command Ack",abbr:"",cn:"加工作业命令确认",dir:"E→H",reply:"No",category:"GEM300 作业",desc:"S16F11 的回复，返回命令执行结果。",scope:"GEM300"}
+    {id:"S16F12",stream:"S16",fn:"12",name:"Process Job Command Ack",abbr:"",cn:"加工作业命令确认",dir:"E→H",reply:"No",category:"GEM300 作业",desc:"S16F11 的回复，返回命令执行结果。",scope:"GEM300"},
+    {id:"S4F0",stream:"S4",fn:"0",name:"Abort Transaction",abbr:"S4F0",cn:"中止事务",dir:"H→E",reply:"No",category:"物料控制",desc:"仅 Header 的事务中止控制消息。",scope:"SECS-II"},
+    {id:"S4F1",stream:"S4",fn:"1",name:"Ready to Send Materials",abbr:"RSN",cn:"准备发送物料",dir:"H↔E",reply:"Yes",category:"物料控制",desc:"发送方准备发送物料；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F2",stream:"S4",fn:"2",name:"Ready to Send Acknowledge",abbr:"RSA",cn:"准备发送确认",dir:"H↔E",reply:"No",category:"物料控制",desc:"RSN 的确认；返回 RSACK。",scope:"SECS-II"},
+    {id:"S4F3",stream:"S4",fn:"3",name:"Send Material",abbr:"SMN",cn:"发送物料",dir:"H↔E",reply:"Yes",category:"物料控制",desc:"实际发送物料信息；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F5",stream:"S4",fn:"5",name:"Handshake Complete",abbr:"HCN",cn:"握手完成",dir:"H↔E",reply:"Yes",category:"物料控制",desc:"物料传输握手完成；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F7",stream:"S4",fn:"7",name:"Not Ready to Send",abbr:"ABN",cn:"未准备好发送",dir:"H↔E",reply:"Yes",category:"物料控制",desc:"发送方通知未准备好；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F9",stream:"S4",fn:"9",name:"Stuck in Sender",abbr:"SSN",cn:"卡在发送端",dir:"E→H",reply:"No",category:"物料控制",desc:"物料卡在发送端；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F11",stream:"S4",fn:"11",name:"Stuck in Receiver",abbr:"SRN",cn:"卡在接收端",dir:"E→H",reply:"No",category:"物料控制",desc:"物料卡在接收端；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F13",stream:"S4",fn:"13",name:"Send Incomplete Timeout",abbr:"SIN",cn:"发送未完成超时",dir:"E→H",reply:"No",category:"物料控制",desc:"物料发送未完成并超时；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F15",stream:"S4",fn:"15",name:"Material Received",abbr:"MRN",cn:"物料已接收",dir:"E→H",reply:"No",category:"物料控制",desc:"接收端确认物料已收到；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F17",stream:"S4",fn:"17",name:"Request to Receive",abbr:"RTR",cn:"请求接收",dir:"H↔E",reply:"Yes",category:"物料控制",desc:"请求接收物料；数据含 PTN、MID。",scope:"SECS-II"},
+    {id:"S4F18",stream:"S4",fn:"18",name:"Request to Receive Acknowledge",abbr:"RRA",cn:"请求接收确认",dir:"H↔E",reply:"No",category:"物料控制",desc:"RTR 的确认；返回 RRACK。",scope:"SECS-II"},
+    {id:"S4F19",stream:"S4",fn:"19",name:"Transfer Job Create",abbr:"TJ",cn:"创建 Transfer Job",dir:"H→E",reply:"Yes",category:"物料控制",desc:"创建搬运作业；包含 DATAID、TRJOBNAME 及多个 atomic transfer 定义。",scope:"SEMI E32"},
+    {id:"S4F20",stream:"S4",fn:"20",name:"Transfer Job Acknowledge",abbr:"TJA",cn:"Transfer Job 确认",dir:"E→H",reply:"No",category:"物料控制",desc:"返回 TRJOBID、TRATOMICID 列表与 TRACK 错误列表。",scope:"SEMI E32"},
+    {id:"S4F21",stream:"S4",fn:"21",name:"Transfer Job Command",abbr:"TC",cn:"Transfer Job 命令",dir:"H→E",reply:"Yes",category:"物料控制",desc:"向已创建作业发送控制命令；含 TRCMDNAME 与参数列表。",scope:"SEMI E32"},
+    {id:"S4F22",stream:"S4",fn:"22",name:"Transfer Command Acknowledge",abbr:"TCA",cn:"Transfer 命令确认",dir:"E→H",reply:"No",category:"物料控制",desc:"返回 TRACK 与错误列表。",scope:"SEMI E32"},
+    {id:"S4F23",stream:"S4",fn:"23",name:"Transfer Job Alert",abbr:"TJA",cn:"Transfer Job 告警",dir:"E→H",reply:"No",category:"物料控制",desc:"作业执行告警；含 TRJOBID、TRJOBNAME、TRJOBMS 与错误列表。",scope:"SEMI E32"},
+    {id:"S4F24",stream:"S4",fn:"24",name:"Transfer Alert Acknowledge",abbr:"TLA",cn:"Transfer 告警确认",dir:"H→E",reply:"No",category:"物料控制",desc:"仅 Header 的告警确认消息。",scope:"SEMI E32"},
+    {id:"S4F25",stream:"S4",fn:"25",name:"Multi-block Inquire",abbr:"MB14",cn:"多块传输询问",dir:"H→E",reply:"Yes",category:"物料控制",desc:"请求多块传输；含 DATAID、DATALENGTH。",scope:"SECS-II"},
+    {id:"S4F26",stream:"S4",fn:"26",name:"Multi-block Grant",abbr:"MBG4",cn:"多块传输许可",dir:"E→H",reply:"No",category:"物料控制",desc:"返回 GRANT，允许继续多块传输。",scope:"SECS-II"},
+    {id:"S4F27",stream:"S4",fn:"27",name:"Handoff Ready",abbr:"HR",cn:"切换就绪",dir:"P↔S",reply:"Yes",category:"物料控制",desc:"端口/子系统间切换就绪；含 EQNAME 与 atomic transfer 规格。",scope:"SEMI E32"},
+    {id:"S4F29",stream:"S4",fn:"29",name:"Handoff Command",abbr:"HC",cn:"切换命令",dir:"P→S",reply:"Yes",category:"物料控制",desc:"发送切换命令；含 TRLINK、MCINDEX、命令名与参数。",scope:"SEMI E32"},
+    {id:"S4F31",stream:"S4",fn:"31",name:"Handoff Command Complete",abbr:"HCC",cn:"切换命令完成",dir:"S→P",reply:"No",category:"物料控制",desc:"返回 TRLINK、MCINDEX、HOACK 与错误列表。",scope:"SEMI E32"},
+    {id:"S4F33",stream:"S4",fn:"33",name:"Handoff Verified",abbr:"HV",cn:"切换已验证",dir:"P↔S",reply:"Yes",category:"物料控制",desc:"返回 TRLINK、HOACK 与错误列表，确认切换结果。",scope:"SEMI E32"},
+    {id:"S4F35",stream:"S4",fn:"35",name:"Handoff Cancel Ready",abbr:"HCR",cn:"切换取消就绪",dir:"P↔S",reply:"Yes",category:"物料控制",desc:"通知切换取消已就绪；含 TRLINK。",scope:"SEMI E32"},
+    {id:"S4F37",stream:"S4",fn:"37",name:"Handoff Cancel Ready Acknowledge",abbr:"HCA",cn:"切换取消就绪确认",dir:"P↔S",reply:"No",category:"物料控制",desc:"返回 TRLINK、HOCANCELACK。",scope:"SEMI E32"},
+    {id:"S4F39",stream:"S4",fn:"39",name:"Handoff Halt",abbr:"HH",cn:"切换停止",dir:"P↔S",reply:"Yes",category:"物料控制",desc:"请求停止切换；含 TRLINK。",scope:"SEMI E32"},
+    {id:"S4F41",stream:"S4",fn:"41",name:"Handoff Halt Acknowledge",abbr:"HHA",cn:"切换停止确认",dir:"P↔S",reply:"No",category:"物料控制",desc:"返回 TRLINK、HOHALTACK。",scope:"SEMI E32"},
+    {id:"S8F0",stream:"S8",fn:"0",name:"Abort Transaction",abbr:"S8F0",cn:"中止事务",dir:"H↔E",reply:"No",category:"控制程序传输",desc:"仅 Header 的事务中止控制消息。",scope:"SECS-II"},
+    {id:"S8F1",stream:"S8",fn:"1",name:"Boot Program Request",abbr:"BPR",cn:"启动程序请求",dir:"H↔E",reply:"Yes",category:"控制程序传输",desc:"请求设备引导程序；仅 Header。",scope:"SECS-II"},
+    {id:"S8F2",stream:"S8",fn:"2",name:"Boot Program Data",abbr:"BPD",cn:"启动程序数据",dir:"H↔E",reply:"No",category:"控制程序传输",desc:"返回或发送引导程序数据 BPD。",scope:"SECS-II"},
+    {id:"S8F3",stream:"S8",fn:"3",name:"Executive Program Request",abbr:"EPR",cn:"执行程序请求",dir:"H↔E",reply:"Yes",category:"控制程序传输",desc:"请求执行程序；仅 Header。",scope:"SECS-II"},
+    {id:"S8F4",stream:"S8",fn:"4",name:"Executive Program Data",abbr:"EPD",cn:"执行程序数据",dir:"H↔E",reply:"No",category:"控制程序传输",desc:"返回或发送执行程序数据 EPD。",scope:"SECS-II"},
+    {id:"S11",stream:"S11",fn:"—",name:"Host File Services (Deleted)",abbr:"",cn:"主机文件服务（已删除）",dir:"—",reply:"—",category:"已删除 Stream",desc:"SEMI E5 于 1989 版删除 Stream 11；通信委员会认为其已过时，新系统不应实现或使用。",scope:"SEMI E5"},
+    {id:"S12F0",stream:"S12",fn:"0",name:"Abort Transaction",abbr:"S12F0",cn:"中止事务",dir:"H↔E",reply:"No",category:"晶圆 Map",desc:"仅 Header 的事务中止控制消息。",scope:"SECS-II"},
+    {id:"S12F1",stream:"S12",fn:"1",name:"Map Set-up Data Send",abbr:"MSDS",cn:"Map 设置数据发送",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"设备发送 Map 设置；含 MID、IDTYP、FNLOC、FFROT、ORLOC、行列与 die 尺寸等。",scope:"SECS-II"},
+    {id:"S12F2",stream:"S12",fn:"2",name:"Map Set-up Data Acknowledge",abbr:"MSDA",cn:"Map 设置数据确认",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"MSDS 的确认；返回 SDACK。",scope:"SECS-II"},
+    {id:"S12F3",stream:"S12",fn:"3",name:"Map Set-up Data Request",abbr:"MSDR",cn:"Map 设置数据请求",dir:"H↔E",reply:"Yes",category:"晶圆 Map",desc:"请求 Map 设置；含 MID、IDTYP、MAPFT、定位与参考信息。",scope:"SECS-II"},
+    {id:"S12F4",stream:"S12",fn:"4",name:"Map Set-up Data",abbr:"MSD",cn:"Map 设置数据",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 Map 设置数据；含 die 尺寸、行列数、BCEQU、NULBC 等。",scope:"SECS-II"},
+    {id:"S12F5",stream:"S12",fn:"5",name:"Map Transmit Inquire",abbr:"MAPTI",cn:"Map 传输询问",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"设备询问是否可传输 Map；含 MID、IDTYP、MAPFT、MLCL。",scope:"SECS-II"},
+    {id:"S12F6",stream:"S12",fn:"6",name:"Map Transmit Grant",abbr:"MAPTG",cn:"Map 传输许可",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 GRNT1，允许传输 Map。",scope:"SECS-II"},
+    {id:"S12F7",stream:"S12",fn:"7",name:"Map Data Send Type 1",abbr:"MDS1",cn:"Map 数据发送类型 1",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"按 RSINF/BINLT 条目发送 Map 数据。",scope:"SECS-II"},
+    {id:"S12F8",stream:"S12",fn:"8",name:"Map Data Acknowledge Type 1",abbr:"MDA1",cn:"Map 数据确认类型 1",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 MDACK。",scope:"SECS-II"},
+    {id:"S12F9",stream:"S12",fn:"9",name:"Map Data Send Type 2",abbr:"MDS2",cn:"Map 数据发送类型 2",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"按 STRP 与 BINLT 序列发送 Map 数据。",scope:"SECS-II"},
+    {id:"S12F10",stream:"S12",fn:"10",name:"Map Data Acknowledge Type 2",abbr:"MDA2",cn:"Map 数据确认类型 2",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 MDACK。",scope:"SECS-II"},
+    {id:"S12F11",stream:"S12",fn:"11",name:"Map Data Send Type 3",abbr:"MDS3",cn:"Map 数据发送类型 3",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"按 XYPOS 坐标与 BINLT 发送 Map 数据。",scope:"SECS-II"},
+    {id:"S12F12",stream:"S12",fn:"12",name:"Map Data Acknowledge Type 3",abbr:"MDA3",cn:"Map 数据确认类型 3",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 MDACK。",scope:"SECS-II"},
+    {id:"S12F13",stream:"S12",fn:"13",name:"Map Data Request Type 1",abbr:"MDR1",cn:"Map 数据请求类型 1",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"请求类型 1 Map 数据；含 MID、IDTYP。",scope:"SECS-II"},
+    {id:"S12F14",stream:"S12",fn:"14",name:"Map Data Type 1",abbr:"MD1",cn:"Map 数据类型 1",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回类型 1 Map 数据；含 RSINF 与 BINLT。",scope:"SECS-II"},
+    {id:"S12F15",stream:"S12",fn:"15",name:"Map Data Request Type 2",abbr:"MDR2",cn:"Map 数据请求类型 2",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"请求类型 2 Map 数据；含 MID、IDTYP。",scope:"SECS-II"},
+    {id:"S12F16",stream:"S12",fn:"16",name:"Map Data Type 2",abbr:"MD2",cn:"Map 数据类型 2",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 STRP 与 BINLT 形式 Map 数据。",scope:"SECS-II"},
+    {id:"S12F17",stream:"S12",fn:"17",name:"Map Data Request Type 3",abbr:"MDR3",cn:"Map 数据请求类型 3",dir:"E→H",reply:"Yes",category:"晶圆 Map",desc:"请求类型 3 Map 数据；含 MID、IDTYP、SDBIN。",scope:"SECS-II"},
+    {id:"S12F18",stream:"S12",fn:"18",name:"Map Data Type 3",abbr:"MD3",cn:"Map 数据类型 3",dir:"H→E",reply:"No",category:"晶圆 Map",desc:"返回 XYPOS 与 BINLT 形式 Map 数据。",scope:"SECS-II"},
+    {id:"S12F19",stream:"S12",fn:"19",name:"Map Error Report Send",abbr:"MERS",cn:"Map 错误报告发送",dir:"H↔E",reply:"No",category:"晶圆 Map",desc:"报告 Map 错误；含 MAPER、DATLC。",scope:"SECS-II"},
+    {id:"S13F0",stream:"S13",fn:"0",name:"Abort Transaction",abbr:"S13F0",cn:"中止事务",dir:"H↔E",reply:"No",category:"数据集传输",desc:"仅 Header 的事务中止控制消息。",scope:"SECS-II"},
+    {id:"S13F1",stream:"S13",fn:"1",name:"Send Data Set Send",abbr:"DSSS",cn:"发送数据集发送",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"发起数据集发送；含 DSNAME。",scope:"SECS-II"},
+    {id:"S13F2",stream:"S13",fn:"2",name:"Send Data Set Acknowledge",abbr:"DSSA",cn:"发送数据集确认",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 DSNAME、ACKC3。",scope:"SECS-II"},
+    {id:"S13F3",stream:"S13",fn:"3",name:"Open Data Set Request",abbr:"DSOR",cn:"打开数据集请求",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"请求打开数据集；含 HANDLE、DSNAME、CKPNT。",scope:"SECS-II"},
+    {id:"S13F4",stream:"S13",fn:"4",name:"Open Data Set Data",abbr:"DSOD",cn:"打开数据集数据",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 HANDLE、DSNAME、ACKC3、RTYPE、RECLEN。",scope:"SECS-II"},
+    {id:"S13F5",stream:"S13",fn:"5",name:"Read Data Set Request",abbr:"DSRR",cn:"读取数据集请求",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"请求读取；含 HANDLE、READLN。",scope:"SECS-II"},
+    {id:"S13F6",stream:"S13",fn:"6",name:"Read Data Set Data",abbr:"DSRD",cn:"读取数据集数据",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 HANDLE、ACKC3、CKPNT 与 FILDAT 列表。",scope:"SECS-II"},
+    {id:"S13F7",stream:"S13",fn:"7",name:"Close Data Set Send",abbr:"DSCS",cn:"关闭数据集发送",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"请求关闭数据集；含 HANDLE。",scope:"SECS-II"},
+    {id:"S13F8",stream:"S13",fn:"8",name:"Close Data Set Acknowledge",abbr:"DSCA",cn:"关闭数据集确认",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 HANDLE、ACKC13。",scope:"SECS-II"},
+    {id:"S13F9",stream:"S13",fn:"9",name:"Reset Data Set Send",abbr:"DSRS",cn:"重置数据集发送",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"仅 Header 的重置请求。",scope:"SECS-II"},
+    {id:"S13F10",stream:"S13",fn:"10",name:"Reset Data Set Acknowledge",abbr:"DSRA",cn:"重置数据集确认",dir:"H↔E",reply:"No",category:"数据集传输",desc:"仅 Header 的重置确认。",scope:"SECS-II"},
+    {id:"S13F11",stream:"S13",fn:"11",name:"Data Set Object Multi-Block Inquire",abbr:"DSOMGI",cn:"数据集对象多块询问",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"请求多块传输；含 DATAID、OBJSPEC、DATALENGTH。",scope:"SECS-II"},
+    {id:"S13F12",stream:"S13",fn:"12",name:"Data Set Object Multi-Block Grant",abbr:"DSOMBG",cn:"数据集对象多块许可",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 GRANT。",scope:"SECS-II"},
+    {id:"S13F13",stream:"S13",fn:"13",name:"Table Data Send",abbr:"IDS",cn:"表格数据发送",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"发送表格数据；含 DATAID、OBJSPEC、TBLTYP、TBLID、TBLCMD 与行列数据。",scope:"SECS-II"},
+    {id:"S13F14",stream:"S13",fn:"14",name:"Table Data Acknowledge",abbr:"IDA",cn:"表格数据确认",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回 TBLACK 与错误列表。",scope:"SECS-II"},
+    {id:"S13F15",stream:"S13",fn:"15",name:"Table Data Request",abbr:"TDR",cn:"表格数据请求",dir:"H↔E",reply:"Yes",category:"数据集传输",desc:"请求表格数据；含表类型、表 ID 与列定义。",scope:"SECS-II"},
+    {id:"S13F16",stream:"S13",fn:"16",name:"Table Data",abbr:"TD",cn:"表格数据",dir:"H↔E",reply:"No",category:"数据集传输",desc:"返回表格结构、行列数据及 TBLACK。",scope:"SECS-II"},
+    {id:"S17F1",stream:"S17",fn:"1",name:"Create Data Report Request",abbr:"",cn:"创建数据报告请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求设备创建数据报告定义。",scope:"SEMI E5"},
+    {id:"S17F2",stream:"S17",fn:"2",name:"Create Data Report Acknowledge",abbr:"",cn:"创建数据报告确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F1 的应答；公开速查表未给出标准英文名称，字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17F3",stream:"S17",fn:"3",name:"Delete Data Report Request",abbr:"",cn:"删除数据报告请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求删除已定义的数据报告。",scope:"SEMI E5"},
+    {id:"S17F4",stream:"S17",fn:"4",name:"Delete Data Report Acknowledge",abbr:"",cn:"删除数据报告确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F3 的应答；字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17F5",stream:"S17",fn:"5",name:"Create Trace Request",abbr:"",cn:"创建 Trace 请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求创建 Trace 采集配置。",scope:"SEMI E5"},
+    {id:"S17F6",stream:"S17",fn:"6",name:"Create Trace Acknowledge",abbr:"",cn:"创建 Trace 确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F5 的应答；字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17F7",stream:"S17",fn:"7",name:"Delete Trace Request",abbr:"",cn:"删除 Trace 请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求删除 Trace 配置。",scope:"SEMI E5"},
+    {id:"S17F8",stream:"S17",fn:"8",name:"Delete Trace Acknowledge",abbr:"",cn:"删除 Trace 确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F7 的应答；字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17F9",stream:"S17",fn:"9",name:"Link Event Collection Request",abbr:"",cn:"收集 Link 事件请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求收集 Link（连接）事件。",scope:"SEMI E5"},
+    {id:"S17F10",stream:"S17",fn:"10",name:"Link Event Collection Acknowledge",abbr:"",cn:"收集 Link 事件确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F9 的应答；字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17F11",stream:"S17",fn:"11",name:"UnLink Event Collection Request",abbr:"",cn:"收集 UnLink 事件请求",dir:"H→E",reply:"Yes",category:"设备控制与诊断 II",desc:"请求收集 UnLink（断开连接）事件。",scope:"SEMI E5"},
+    {id:"S17F12",stream:"S17",fn:"12",name:"UnLink Event Collection Acknowledge",abbr:"",cn:"收集 UnLink 事件确认",dir:"E→H",reply:"No",category:"设备控制与诊断 II",desc:"S17F11 的应答；字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S17",stream:"S17",fn:"—",name:"Equipment Control and Diagnostics II",abbr:"",cn:"设备控制与诊断 II",dir:"—",reply:"—",category:"Stream 说明",desc:"公开速查表列出 F1/F3/F5/F7/F9/F11 主消息；偶数 F 为对应应答，完整 Function 范围 0~14，具体字段以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S18",stream:"S18",fn:"—",name:"Subsystem Control and Data",abbr:"",cn:"子系统控制与数据",dir:"—",reply:"—",category:"Stream 说明",desc:"SEMI E5 定义的 Stream 18，Function 范围 0~14；公开速查表未给出各 F 的标准英文名称，实际以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S18F0",stream:"S18",fn:"0",name:"Abort Transaction",abbr:"S18F0",cn:"中止事务",dir:"H↔E",reply:"No",category:"子系统控制与数据",desc:"仅 Header 的事务中止控制消息；其他 Function 以 SEMI E5 为准。",scope:"SEMI E5"},
+    {id:"S19",stream:"S19",fn:"—",name:"Not defined in SEMI E5",abbr:"",cn:"非标准 / 未定义 Stream",dir:"—",reply:"—",category:"Stream 说明",desc:"SEMI E5 常用 Stream 列表止于 18（部分版本另有 Stream 21）；Stream 19 未定义为标准 Stream，可能为厂商自定义，请核对设备手册。",scope:"非标准"}
   ];
 
   var sgStreamSel = document.getElementById("sgStream");
